@@ -1,6 +1,6 @@
-# Humans UI/UX direction — navigation, team workspaces, mobile actions, tables
+# Humans UI/UX direction — navigation, department workspaces, mobile actions, tables
 
-**Status:** draft for discussion with the team · **Date:** 2026-12-08 · **Type:** spec only, no code
+**Status:** draft for discussion with the community · **Date:** 2026-12-08 · **Type:** spec only, no code
 
 This picks up the UI half of the story started in
 [`spec/tasks-teams-navigation`](https://github.com/DustyCupcake/Humans/tree/spec/tasks-teams-navigation/docs/superpowers/specs/2026-10-19-tasks-teams-navigation-prototypes)
@@ -10,21 +10,28 @@ how people find their way around Humans and get things done in it.
 All screenshots are static renders of clickable prototypes with **fake data**. Interactive version:
 the "Group workspace layouts" design canvas (ask for the link).
 
+**Wording.** This spec says *department* where the code says *Team*, and avoids "member". The screenshots predate
+this and still show "Teams", "Membership" and July event dates (the 2027 event is in June); read them as layouts,
+not labels.
+
+**Breadcrumbs.** Most go. A page keeps a single back link only when it sits under another one (a project under its
+department, a tool under its department page).
+
 ---
 
 ## 1. The idea in one paragraph
 
-Humans has grown from a membership register into the tool that runs a participatory event. Three kinds of people use it:
+Humans has grown from a register of people into the tool that runs a participatory event. Three kinds of people use it:
 
 | Who | How many | What they need |
 |---|---|---|
 | **Participants** | most people | Find tasks and shifts, claim them, see what's theirs. Never touch the operational side. |
-| **Team members** | many | Everything about *their* team in one place: what needs doing, who's doing it, the team's own tools. |
-| **Operators** | a few | Reach the operational tools of several teams quickly. |
+| **People in a department** | many | Everything about *their* department in one place: what needs doing, who's doing it, the department's own tools. |
+| **Operators** | a few | Reach the operational tools of several departments quickly. |
 
-So the site is organised around **three lenses over the same modules**: *me* (Home), *my team* (the team page as a
-workspace), and *manage* (a cross-team shortcut for the few who need it). A module such as Shifts, Budget or
-Community calls is built once; the team page shows it scoped to that team, and Manage shows it across teams.
+So the site is organised around **three lenses over the same modules**: *me* (Home), *my department* (the department page as a
+workspace), and *manage* (a cross-department shortcut for the few who need it). A module such as Shifts, Budget or
+Community calls is built once; the department page shows it scoped to that department, and Manage shows it across departments.
 **Tasks are the heart:** permissions, staffing and most participation flow through them.
 
 ---
@@ -35,13 +42,13 @@ Community calls is built once; the team page shows it scoped to that team, and M
 
 - **Top bar:** Humans logo (= Home) · **Participate ▾** · **Event ▾** · then on the right **Manage** (only for people
   with operational access), the existing **calendar** icon, **Go to… (Ctrl K)** search, avatar.
-- **Participate** = the ways to be part of the association that runs the event: Overview, Tasks, Shifts, Teams,
-  Community calls, Membership (become a Colaborador/Asociado; Asociados vote). *Open: anything else?*
+- **Participate** = the ways to be part of the association that runs the event: Overview, Tasks, Shifts, Departments,
+  Community calls, Governance (become a Colaborador/Asociado; Asociados vote). *Open: anything else?*
 - **Event** = information and other ways to be involved in the event itself: Overview, Barrios, Art, Events
   (programme), City (map), Tickets, Guide.
-- **Manage** lists only the operational tools *you* have access to, grouped by the team that grants it, then Admin.
-  It replaces "go find the right team page" for operators and replaces the role-named admin menus for everyone else.
-- **Roles are not a menu item.** Open roles are shown on the Teams page and on each team page.
+- **Manage** lists only the operational tools *you* have access to, grouped by the department that grants it, then Admin.
+  It replaces "go find the right department page" for operators and replaces the role-named admin menus for everyone else.
+- **Roles are not a menu item.** Open roles are shown on the Departments page and on each department page.
 
 | Event menu | Manage panel |
 |---|---|
@@ -73,36 +80,36 @@ Clicking **Participate** or **Event** itself lands on a dashboard that summarise
 
 ---
 
-## 4. Teams index: your teams and open roles
+## 4. Departments index: your departments and open roles
 
-![Teams index](screenshots/teams-index-desktop.png)
+![Departments index](screenshots/teams-index-desktop.png)
 
-Your teams first (with an "actions needed" count), then **Open roles across all teams**, then the directory.
+Your departments first (with an "actions needed" count), then **Open roles across all departments**, then the directory.
 
 ---
 
-## 5. The team page as a workspace
+## 5. The department page as a workspace
 
-### 5.1 Team home: an overview built around tasks
+### 5.1 Department home: an overview built around tasks
 
-![Team home](screenshots/team-home-desktop.png)
+![Department home](screenshots/team-home-desktop.png)
 
 - **My tasks** at the top, with flags for what needs *you* (confirm a topic, review a pick-up request).
-- **Timeline** as the main view: the team's tasks from now to the event, coloured by staffing — sage filled,
+- **Timeline** as the main view: the department's tasks from now to the event, coloured by staffing — sage filled,
   amber partly filled ("1 of 2"), rust outline unfilled ("needs 1"), recurring tasks as repeated blocks, a today line
   and the event marker. Click an unfilled bar to claim it:
 
   ![Claiming from the timeline](screenshots/team-home-desktop-claim.png)
 
 - **Roles:** who holds the standing roles, which are open ("I'm interested"), and the people pools (e.g. call hosts).
-  Roles are standing; tasks are one-offs; both can grant access to the team's tools.
-- **Rail:** Team tools (each with a status line), Contact point, Next meeting.
+  Roles are standing; tasks are one-offs; both can grant access to the department's tools.
+- **Rail:** Department tools (each with a status line), Contact point, Next meeting.
 
-### 5.2 Team tools open as their own pages
+### 5.2 Department tools open as their own pages
 
-Universal modules (Tasks, Shifts, Budget, Roles, Map placement, later Inventory) and team-specific ones
+Universal modules (Tasks, Shifts, Budget, Roles, Map placement, later Inventory) and department-specific ones
 (Community calls for Comms; applications and grants for Creativity; placement for Barrio Support) open as pages under
-the team, keeping the rail. **Every module page also lists that module's own tasks**, so the module drives the tasks:
+the department, keeping the rail. **Every module page also lists that module's own tasks**, so the module drives the tasks:
 scheduling a community call creates its "Host the call" task.
 
 | Tasks tool: list (staffing lives here) | Tasks tool: board |
@@ -113,18 +120,42 @@ scheduling a community call creates its "Host the call" task.
 
 ### 5.3 On a phone
 
-<img src="screenshots/team-home-phone.png" width="390" alt="Team home on a phone">
+<img src="screenshots/team-home-phone.png" width="390" alt="Department home on a phone">
 
 My tasks first, then the timeline as a "next 8 weeks" list with tappable unfilled pills, tools as tiles, roles,
 next meeting, and the description collapsed at the end.
 
 ### 5.4 Same shell for barrios and art projects
 
-Barrios and art projects are groups with members, roles, tasks and tools, like teams. Barrio Support manages barrios
-the way Creativity would manage art projects (applications, grants, placement, communication). An **Art** module
-should be added and behave much like barrios do today.
+Barrios and art projects are groups with people, roles, tasks and tools, like departments. Barrio Support manages barrios
+the way Creativity would manage art projects (applications, grants, placement, communication). Art projects could
+simply be projects led by Creativity (see §5.5) rather than a separate module copied from barrios.
 
-### 5.5 Alternatives we explored
+### 5.5 Departments, projects, working groups and clusters
+
+The community structure doc ("How the community runs itself", the agreed starting point) defines these units.
+Humans models them as **one team entity with a kind**, plus a light grouping for clusters:
+
+| Unit | In Humans | Notes |
+|---|---|---|
+| **Department** | A top-level team, kind *Department* | Standing. Its six core tasks (Coordination, Recruitment, Contact point, Reporter, Meeting organiser, Panel representative) come from a template; "no coordinator" raises a flag. Coordinator is a role, not a project. |
+| **Project** | A sub-team of its owner department, kind *Project*, plus a list of **contributing departments** | One owner, others contribute; tasks are held by people, so people from any department take part. Some projects are time-bound, others are like sub-departments that don't need the full set of core roles. Shown on the owner's and the contributors' pages. Led by a Lead role. |
+| **Working group** | A top-level team, kind *Working group* | Goal, end date, affected departments, status Proposed → Active → Closed with an outcome (Done / Adopted / Recurring project / New department). Becoming a project = move under a department; becoming a department = change of kind. |
+| **Cluster** | A grouping of departments (and optionally single projects) | No authority, tasks or permissions: navigation, cluster meetings and shared milestones. Waits for Dani's mapping. |
+
+- **Projects stay one level deep** under departments for now.
+- **A project feels like a tag where that helps:** a department's timeline can group its tasks by project, and each
+  project still has its own page (same workspace layout) for its Lead, timeline and budget.
+- **Access:** the default is that access comes from the tasks and roles that need it, not from belonging to a
+  department. Whether a department can instead give access by membership (as today's Google group sync does) is to
+  be discussed; it could be the coordinator's choice per department.
+- **UI:** Participate → Departments lists departments grouped by cluster, then working groups. A department page has
+  a Projects section (its own and the ones it contributes to). Working group pages show a banner with goal, end
+  date and expected outcome.
+- **Not in this spec:** endorsement, yearly re-affirmation, concerns and panels. Humans needs them, as a separate
+  project; they will add to the department page later.
+
+### 5.6 Alternatives we explored
 
 | A · tabs replace everything | B · tabs + persistent rail | C · grouped module sidebar |
 |---|---|---|
@@ -134,19 +165,19 @@ should be added and behave much like barrios do today.
 |---|---|
 | ![](screenshots/explored-t1-small.png) | ![](screenshots/explored-t2-small.png) |
 
-T2 was preferred; the team home then became the timeline overview above, with the task list/board moved into the
+T2 was preferred; the department home then became the timeline overview above, with the task list/board moved into the
 Tasks tool.
 
 ---
 
 ## 6. Actions buried in side columns on phones
 
-About ten detail pages (Team, Camp, Profile, governance pages, …) put their primary actions in a `col-md-4` side
-column. On a phone that column stacks **below** the main content, so Join/Leave on a team comes after the whole
-member list. The earlier branch planned the fix; we keep it:
+About ten detail pages (Department, Camp, Profile, governance pages, …) put their primary actions in a `col-md-4` side
+column. On a phone that column stacks **below** the main content, so Join/Leave on a department comes after the whole
+list of people. The earlier branch planned the fix; we keep it:
 
 1. **Primary actions go in the page header.** Base already has a `<page-header>` with an actions slot that wraps
-   at every width, and DESIGN.md already prescribes it. Pilot: Team details (Join / Request / Leave, Calendar) and
+   at every width, and DESIGN.md already prescribes it. Pilot: Department details (Join / Request / Leave, Calendar) and
    Camp details (Contact). No new component, contract or CSS.
 2. **A shared main / glance / aside layout** (CSS only): on phones the glance cards sit right after the header and
    before the main content; on desktop they top the side column.
@@ -166,8 +197,8 @@ but three problems make it hard to work with:
 | Problem | Today |
 |---|---|
 | **Changing several rows** | Every row action is its own form POST → full page reload → scroll position, sort and filter are lost. Changing ten rows means ten reloads and ten scrolls. No bulk select. |
-| **Phones** | Tables only scroll sideways (`.table-responsive`), which breaks the member-page rule "no sideways scroll at 390px". Admin pages are declared desktop-only, but coordinators use them on site, on phones. |
-| **Coverage** | 82 views still hand-write `<table>`, including the busiest coordinator pages (shift admin, signups, team roster, roles, expenses), so improvements to `_Table` don't reach them. |
+| **Phones** | Tables only scroll sideways (`.table-responsive`), which breaks the rule for everyday pages "no sideways scroll at 390px". Admin pages stay desktop-first: there are far too many to make all of them phone-ready. |
+| **Coverage** | Was 82 hand-written tables; Peter is moving most of them onto `_Table` now, so improvements will reach nearly every page. |
 
 Directions for discussion (progressive enhancement: everything still works without JS):
 
@@ -176,12 +207,12 @@ Directions for discussion (progressive enhancement: everything still works witho
    so sort, filter and scroll survive.
 2. **Bulk select + action bar.** A checkbox column and a sticky bar: "3 selected · Approve · Decline · Message".
    One request, per-row results shown inline.
-3. **Rows become cards on phones.** Columns declare a priority (primary / key / detail). Under ~768px each row renders
+3. **Rows become cards on phones, where it matters.** Only for the pages people actually use on a phone: shift
+   check-in and signups, rosters, tasks, barrio and art contact. Columns declare a priority (primary / key / detail). Under ~768px each row renders
    as a card: primary column as the title, two or three key fields, the row's actions as buttons, details in a
    collapsible. Filters move into a sheet.
 4. **Inline edit for simple fields** (a status, a slot count) saved on change, with an undo toast.
-5. **Migrate the hand-written tables** onto `_Table`, busiest coordinator pages first, so every improvement lands
-   everywhere.
+5. **Finish the migration** of the last hand-written tables onto `_Table` (mostly done).
 
 These are changes to shared Base surface, so they need Peter's sign-off, a widget-gallery card each, and should land
 one at a time behind the existing builder API.
@@ -215,8 +246,8 @@ ideas stay with the Tasks spec.)
   and changes are announced (live regions); `/` never fires inside a text field.
 - A build check that flags primary action buttons placed in a side column, so §6 doesn't regress.
 
-**The team page by involvement**
-The same team page shows what fits the viewer: a **visitor** sees what the team does, open roles and how to join;
+**The department page by involvement**
+The same department page shows what fits the viewer: a **visitor** sees what the department does, open roles and how to join;
 a **contributor** adds the tasks that fit them; a **task holder** sees My tasks first; a **coordinator** gets the
 review and staffing cues. Each view has a designed empty state (no tasks yet, no meeting scheduled, no open roles)
 that says what to do next. The screenshots above show the coordinator view.
@@ -225,22 +256,22 @@ that says what to do next. The screenshots above show the coordinator view.
 
 ## 7c. Sending messages: one button, one compose screen
 
-**Today.** A person's profile shows its own "Send message" button, plus one "Message as <Team>" button for every
-team the viewer coordinates. A coordinator of five teams sees six buttons. Each button picks the identity *before*
-the compose page, and the page itself can't switch. Team, camp, shift and profile messages each have their own page,
-though they share one composer partial and one email template. "Sending as a team" only means replies go to the
-team's group address; the message itself always comes from Humans. Humans has no inbox, and that's fine for now.
+**Today.** A person's profile shows its own "Send message" button, plus one "Message as <Team>" (today's wording) button for every
+department the viewer coordinates. A coordinator of five departments sees six buttons. Each button picks the identity *before*
+the compose page, and the page itself can't switch. Department, camp, shift and profile messages each have their own page,
+though they share one composer partial and one email template. "Sending as a department" only means replies go to the
+department's group address; the message itself always comes from Humans. Humans has no inbox, and that's fine for now.
 
 **Proposal.**
 
-- **One "Message" button wherever messaging makes sense:** a person's profile, a team page, a shift or task roster,
+- **One "Message" button wherever messaging makes sense:** a person's profile, a department page, a shift or task roster,
   a barrio or art project page, a role's holders, and in Manage ("Send a message"). No identity-specific buttons.
 - **It opens one compose screen** with three fields:
-  - **To:** pre-filled from where you came (this person, this team's members, this shift's volunteers, this
+  - **To:** pre-filled from where you came (this person, this department's people, this shift's volunteers, this
     task's holders). You can add or remove people and groups you're allowed to message. A line under the field shows
     the reach: "24 people · 2 have turned off messages and won't get it".
-  - **From (send as):** a single dropdown. "You" is always there. Below it come the teams and roles you may speak
-    for: teams you coordinate, and roles or tasks that grant sending for their team. The default follows where you
+  - **From (send as):** a single dropdown. "You" is always there. Below it come the departments and roles you may speak
+    for: departments you coordinate, and roles or tasks that grant sending for their department. The default follows where you
     came from, e.g. "Comms" from the Comms page and "You" from a profile. It says what the recipient will see:
     "Replies go to comms@…".
   - **Message**, with a space reserved for personalising the content per recipient (their name, their shift, their
@@ -251,7 +282,7 @@ team's group address; the message itself always comes from Humans. Humans has no
   and an inbox would join it there if Humans ever receives messages.
 
 **How it connects to the rest:**
-- **Permissions (§8):** which identities you may send as becomes a team permission (e.g. "message as this team").
+- **Permissions (§8):** which identities you may send as becomes a department permission (e.g. "message as this department").
   A coordinator role holds it, and a role or task can carry it, like "Send the event-week reminders".
 - **Opt-outs, audit and rate limits** move from each caller into the one compose flow, so every entry point follows
   the same rules.
@@ -264,28 +295,30 @@ team's group address; the message itself always comes from Humans. Humans has no
 ## 8. Next: permissions (outline only)
 
 The community agreed that taking on a role or task should grant the access it needs. Main already has most of this:
-team roles carry permission keys through the Permissions section. The proposed bridge, to be written up separately:
-tasks become a permission source; Admin sets a per-team ceiling of keys that roles and tasks can carry; each section's
-global `*Admin` role gains a team-permission equivalent so day-to-day power lives in the department; barrios and art
+department roles carry permission keys through the Permissions section. The proposed bridge, to be written up separately:
+tasks become a permission source; Admin sets a per-department ceiling of keys that roles and tasks can carry; each section's
+global `*Admin` role gains a department-permission equivalent so day-to-day power lives in the department; barrios and art
 projects become owners. Any automatic grant needs Peter's explicit approval before it is built.
 
 ---
 
 ## 9. Suggested order (lowest risk first)
 
-1. Header actions pilot on Team and Camp (§6.1) — no new surface.
-2. Move admin-only links out of member menus.
+1. Header actions pilot on Department and Camp (§6.1) — no new surface.
+2. Move admin-only links out of everyday menus.
 3. Shared layout utility + header actions rollout (§6.2–6.3).
 4. Tables: act in place, then cards on phones, then bulk select (§7).
 5. Nav regroup to Participate / Event / Manage, with landing pages (§2–3).
-6. Team workspace: team home, tools as pages, module-tasks link (§5).
+6. Department workspace: department home, tools as pages, module-tasks link (§5).
 7. Permissions bridge (§8), behind Peter's approval.
 
 ## 10. Open questions
 
 - Participate: what else belongs there? Event: are Tickets and Guide right there?
 - Manage: replaces `/Admin` or sits beside it?
-- How much may a team arrange its own page (which tools, order, a pinned note)?
-- Should one module be mountable on several teams' pages (yes for Budget/Shifts/Tasks), and how is that configured?
-- Admin pages "desktop only" — keep, or make coordinator pages phone-ready given on-site use?
+- How much may a department arrange its own page (which tools, order, a pinned note)?
+- Should one module be mountable on several departments' pages (yes for Budget/Shifts/Tasks), and how is that configured?
+- Which admin and coordinator pages make the phone priority list?
+- Department access: membership-based or task/role-based, chosen per department? (§5.5)
+- Clusters: Dani's mapping of departments to clusters is needed before they go into Humans.
 - Timeline: group by priority or by module by default?
