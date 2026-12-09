@@ -3,40 +3,51 @@
 **Status:** draft for discussion · **Date:** 2026-12-09 · **Type:** spec only, no code
 
 This spec describes the *machinery* for how Humans talks to people and how people talk back. It deliberately
-leaves open which use cases are worth building first; each use case in §9 is an example the machinery should
+leaves open which use cases are worth building first; each use case in §10 is an example the machinery should
 make cheap, not a commitment.
 
 It grew out of the UI/UX direction spec (`spec/ui-ux-direction`, §7c "one button, one compose screen"). That
 spec owns *where* messaging appears in the interface. This one owns what happens behind the button, and adds
-two things §7c does not cover: sends whose content is assembled from several departments, and forms.
+what §7c does not cover: sends whose content is assembled from several departments, forms, and how participant
+reports reach the people who handle them.
 
-**Wording.** *Department* where the code says Team; *volunteers* or *people*, not "member".
+**Wording.** *Department* where the code says Team; *volunteers* or *people*, not "member". *Ask* means one
+department asking something of another; Tasks already uses "request" for a claim waiting for approval, so the
+word is not reused.
 
 ---
 
 ## 1. Why now
 
-Requests from several departments, all about the same gap:
+Needs expressed by several departments:
 
 1. **Personalised volunteer messages.** Comms and Volunteer Coordination want one message to volunteers where
    parts change by the shift or department each person was with, and where departments supply their part.
 2. **Messages to people holding barrio roles.** Google groups (`barrios-{year}-{role}@`, department shift lists)
    carry this today and get abused: reply-all, unsubscribe links, no control over who may write.
-3. **Forms between departments.** Questions that several departments need answered (a barrio or art
-   application where sound questions go to one department and placement needs to another) and reports from
-   participants (a sound incident) that must reach the right people.
+3. **Registration information to the right people.** A barrio or art application whose sound questions go to
+   one department and placement needs to another, repeating every year. Departments also need to give their own
+   placement needs each year.
+4. **Questions between departments.** A department needs a structured answer from another.
+5. **Participant reports.** A person reports something (a sound incident) and it must reach whoever handles it,
+   without sending everyone through Malfare or a spreadsheet that gets shared around.
 
-## 2. Where Humans stands
+## 2. Where Humans stands (audited against code, 2026-12-09)
 
 | Area | Today |
 |---|---|
 | Composer | One shared `_EmailComposer` partial, used by four separate send pages: personal relay (Email), send-as-department (Teams), contact a barrio's leads (Camps), coordinator messages to a rota or department (Shifts). Each has its own page, audience logic and audit. |
 | Per-recipient content | Shifts lists each recipient's own shifts (optional checkbox). Campaigns substitutes `{{Name}}` and `{{Code}}`, for code distribution only. |
 | Sender identity | Always From: Humans. "Sending as a department" only sets Reply-To to its group address. One email per recipient, so no reply-all. |
-| Audiences | Computed inside each sender. Barrio role audiences exist only as Google groups, resolved by `CampRoleService` (including the barrio-lead fallback when a role is unfilled). |
+| Audiences | Computed inside each sender. Barrio role audiences exist only as Google groups, resolved by `CampRoleService` (with the barrio-lead stand-in when a role is unfilled). |
 | Opt-out | `MessageCategory`: System and CampaignCodes are always on; VolunteerUpdates and TeamUpdates default on and can be turned off. |
-| Forms | Surveys: typed, branching, six cultures, three anonymity tiers, audiences by department, ticket holders and others, public slug, Board/Admin approval to open. One result pool, owned by the author. |
-| Reports | Issues routes by section (bug, feature, question). Consent has its own pathway. A Concerns design exists as a draft. |
+| Surveys | Typed, branching, six cultures, three anonymity tiers; audiences Team, AllActiveMembers, TicketHolders, ShiftParticipants, LoggedInSince, Asociados; public slug; Board/Admin approval to open. One answer pool per survey, answers tied to a person, never to a barrio or project. Workgroups can link a survey. |
+| Barrio registration | Not a form. `CampSeason` has fixed typed fields (`SoundZone`, `ElectricalGrid`, `SpaceRequirement`, kids, performance…) that City Planning reads through `ICampService` and `/api/camps/{year}/placement`. A new question is a code change. |
+| Placement | City Planning places barrio polygons and containers. A generic map-feature model was declined (nobodies-collective/Humans#521). |
+| Art | No section. Creativity grants run through Preapprovals; art applications and placement live outside Humans. |
+| Tasks | Built (`Humans.Tasks`): team-owned tasks with slots, claims and approval requests, due dates, dependencies, timeline, bulk load. No field links a task to a form or message block, and holding a task grants no access yet; `Tasks.Manage` is the only key. |
+| Issues | Routes to the roles of a declared section queue, with a reporter↔handler thread. Scoped to bugs, features, questions. |
+| Concerns | A draft only (`spec/tasks-teams-navigation`, 2026-10-19). Not on main. |
 
 ## 3. Principles
 
@@ -47,8 +58,9 @@ Requests from several departments, all about the same gap:
 - **Every send is visible.** Sender, identity, audience, count, queue decisions and edits are audited.
 - **Machinery first.** Audiences, identities, blocks, delivery modes and routing are generic; use cases are
   configuration on top.
-- **Sections keep their data.** The messaging pipeline asks sections for audiences through contracts and
-  writes nothing into their tables (see §8).
+- **One engine for questions; different things happen after submit.** See §5.
+- **Sections keep their data.** The pipeline asks sections for audiences through contracts and writes nothing
+  into their tables (§9).
 
 ---
 
@@ -80,7 +92,8 @@ returning people (DTOs), never entities. Examples:
 | People on a rota / department / shift | Shifts | Volunteers with a Pending or Confirmed signup (existing filter rules) |
 | Holders of a role in a department | Roles | People holding that role |
 | Holders of a barrio role, for a year | Camps | Assignees of the role in barrios of that year, with the existing barrio-lead stand-in when the role is unfilled |
-| Everyone on an event's attendee cohort | Tickets | Ticket holders |
+| Holders of a task | Tasks | People confirmed on a task |
+| Ticket holders | Tickets | Ticket holders |
 | A person | Users | One human |
 
 Rules:
@@ -89,6 +102,7 @@ Rules:
   accounts resolve to the surviving human, once.
 - The compose screen shows reach before sending: how many people, and how many will not receive it and why.
 - Audience sources are combinable (union, and "minus") within what the sender is allowed to reach.
+- The same sources answer "who may respond" and "who may read" for forms (§5).
 
 ### 4.3 Who may send: two grants
 
@@ -104,7 +118,7 @@ identities (departments or roles), each marked *direct* or *via Barrio Support*.
 lead role; every other department that needs to reach barrio leads is *via Barrio Support*. No grant means no
 reach, and the compose screen doesn't offer the audience.
 
-Where it is stored is open (§10): Camps owns role definitions, so either the grants are a field on the role
+Where it is stored is open (§11): Camps owns role definitions, so either the grants are a field on the role
 definition, or the messaging section owns grant rows keyed by audience and the role-definition page shows a
 card contributed by it. The second keeps Camps free of messaging concepts.
 
@@ -131,10 +145,10 @@ A message body is a **frame** (Markdown) plus ordered **blocks**.
 
 1. **Sender-written:** the sender writes every block (e.g. a department messaging its own shifters, one block
    per shift type). No one else is involved.
-2. **Contributed by asking:** the sender asks named departments to write their block. Until tasks exist, the ask
-   is an in-app notification with a link and a deadline; once Tasks is available the ask becomes a task
-   ("Write your part of the Event-week reminder") with the block as its linked item, and the task completes when
-   the block is submitted. Dependent on the Tasks spec; do not build the second form first.
+2. **Contributed by asking:** the sender asks named departments to write their block. **The ask is a task** on
+   the department, using Tasks as it is today (slot, due date, timeline, the manager's things to do). The one
+   new piece is a link from the task to the block, so the task completes when the block is submitted. Until that
+   link exists, the task description carries the link and a person marks it done.
 3. **Standing blocks:** a department keeps a block current ("Cantina arrival instructions") that any message
    can include; changing it changes future sends.
 
@@ -154,8 +168,8 @@ The queue works like this:
   email per recipient** listing only the items addressed to them, each attributed to its identity with that
   identity's Reply-To contact.
 - **Automatic with approval and edit power:** the owner can approve, edit, hold, reject (with a reason back to
-  the sender) or send early. By default a bundle goes out on schedule only containing approved items; whether
-  unreviewed items auto-approve after a timeout is a setting per queue (§10).
+  the sender) or send early. A bundle goes out on schedule; whether unreviewed items auto-approve after a
+  timeout is a setting per queue (§11).
 - The sender sees the item's state: waiting, approved, edited, held, bundled and sent, rejected.
 - Bundles are a delivery mode, not a different content model: a bundled item is an ordinary Message that was
   held back.
@@ -173,71 +187,112 @@ The queue works like this:
 - **GDPR:** drafts, queued items and edits hold personal data (recipient resolution, free text). They need an
   export contributor and a deletion path, and drafts and queue items expire.
 - **Google groups:** Humans messages replace the role groups and shift lists as the operational channel. The
-  groups' fate (retire, or keep announce-only) is decided later, once the replacement works (§10).
+  groups' fate (retire, or keep announce-only) is decided later, once the replacement works (§11).
 
 ---
 
-## 5. Forms (exploratory)
+## 5. Forms and what happens after submit
 
-Surveys is a strong engine for one author collecting answers into one pool. The needs here differ in three ways,
-so this section may become its own spec and module; it is kept here because forms share audiences, blocks with
-owners, routing and anonymity with messaging.
+Surveys is a strong engine for one author collecting answers into one pool. The needs in §1 (3–5) differ from
+that in what happens *after* someone submits. There are three result shapes, and one question engine under them.
 
-### 5.1 What is different
+### 5.1 One question engine
 
-1. **A subject, not only a respondent.** A barrio, an art project or a department answers *about itself*, and
-   a person fills it in on its behalf. Last year's answers can prefill, and the form can repeat yearly as part
-   of the production plan.
-2. **Blocks with owners and readers.** A form is a set of question blocks. Each block belongs to a department
-   (the one that wrote it, e.g. City Planning for placement, Power for load) and names who may read its
-   answers: a department, later also the holders of a task. The respondent answers once.
-3. **Answers cause something.** A new answer notifies the reading department, and later creates a task or
-   needs-attention item for it. Reports (a sound incident, general feedback) are the same engine with a
-   different intake: a category question, public or signed-in entry, routing to whoever handles it.
+The engine is what Surveys already has (typed questions, translation, branching, anonymity tiers, answers) plus:
 
-### 5.2 Rules
+- **Blocks with an author department and any number of reader departments.** The author writes and maintains
+  the block. Readers see only the answers to blocks they read. A question such as sound zone is authored by
+  Sound and read by Sound and City Planning.
+- **An optional subject.** A submission can belong to a person (as Surveys does) or to a subject such as a
+  barrio-year, an art project or a department-year.
+- **Typed answers read by key.** A question has a stable machine key and, for choices, stable option values. A
+  section that needs the answer in software reads it by key through a read contract and a change notification;
+  it never receives the table, and the engine never writes into another section's tables.
+- **A question is a promise once a section reads it.** Its author may reword it, but changing its key or option
+  values needs agreement with its readers. Only the author department changes or removes a shared question.
+- **Departments add their own questions** to a form they are a reader of, under a permission such as
+  "author blocks for this department", and the form's owner publishes the combined form.
+- **Asking people to answer** (invitations, reminders, who has not answered) uses the messaging pipeline (§4)
+  and Tasks.
 
-- **Readers see only their blocks.** This is the privacy answer to shared spreadsheets: results are visible by
-  role or task relationship, never by link.
-- **Forms never write into another section's tables.** A form publishes its answers through a read contract
-  and a change notification; a consuming section pulls what it needs into its own model. Until a consumer
-  exists, a person reads the answers and a task links to them: read, then route, then act.
-- **Reader audiences are selectors,** as Surveys already does (department, ticket holders, …) and later gain
-  "holders of task T", so forms ship before task-based permissions and switch without a model change.
-- **Anonymous reports** reuse Surveys' anonymity tiers. An anonymous reporter cannot be followed up with;
-  a reply-token (the reporter holds a link to a thread, Humans never learns who they are) is an option (§10).
-- **Consent reports stay outside**, on their own pathway, because their information is more sensitive and not
-  visible to the Board.
-- **Embedding:** a block can sit inside another department's form (creativity's own form gains the sound
-  questions, labelled sound, routed to the sound readers) so people answer once.
+Surveys becomes the aggregate use of this engine. What remains of Surveys after assembly votes moved to
+Governance (the `IsAsociadoVote` flag) is to be confirmed before deciding its fate. Approval to open moves to a
+capability rather than Board/Admin only (already proposed in the tasks spec).
 
-### 5.3 Relationship to existing sections
+### 5.2 Three things that happen after submit
 
-- **Surveys:** Forms would absorb authoring, translation, branching and audiences. What remains of Surveys
-  after assembly votes moved to Governance (the Asociado-vote flag) is to be confirmed before deciding its fate.
-  Approval to open moves to a capability rather than Board/Admin only (already proposed in the tasks spec).
-- **Issues:** stays for product bugs, features and questions.
-- **Concerns (draft):** stays the case-handling layer (recusal, panels, decisions) and uses Forms as its intake.
-- **Requests (tasks spec):** shrinks to "a form is a task's linked item, and the task completes when it is
-  submitted".
-- **Messaging (this spec):** a form can ask for answers by notifying a block's author or a form's respondents
-  through the same pipeline.
+| Shape | What it is | Where it lives |
+|---|---|---|
+| **Aggregate** | Many people answer; the author analyses the pool. | Surveys, on the engine. |
+| **Subject record** | One living answer set per subject per year: editable until a deadline, prefilled from last year, read by several departments, some answers read by software. | With the subject's owner: Camps for barrio registration, the art section for art projects, the owning department for a department's yearly needs. It embeds department-authored blocks and keeps its own typed core fields. |
+| **Case** | A submission opens something with an owner, status, conversation, sensitivity and retention. | Concerns (§6). The engine supplies only the intake form. |
+
+### 5.3 Subject records: registration and yearly needs
+
+- **Barrio registration.** Camps keeps its approval flow and its typed core fields for now. The sound, power,
+  placement and other department questions become blocks owned by those departments on the barrio form. Camps'
+  current eight typed fields are not migrated by this spec; moving them into the engine is a separate decision
+  (§11), and until then two homes exist.
+- **Art projects.** A new section like the barrios one: art projects per year with leads, a season record and a
+  registration form on the same engine. This gives sound, power and placement answers the same path as barrios,
+  and lets Creativity manage applications and placement inside Humans.
+- **Departments' yearly needs.** Each department gets a yearly form of its own (placement needs, power, water,
+  structures…), a subject record keyed to the department and the year. The same blocks route to the departments
+  that read them, so a department states a need once and City Planning and Power read it.
+- **Placement.** Placing art and department installations in Humans, as barrios and containers are placed
+  today, would reopen the declined generic map-feature model (nobodies-collective/Humans#521). Whether placement
+  stays typed per kind (barrio, container, art, department) or becomes a shared model is a City Planning
+  decision to make with Peter; this spec only notes that the forms feed it.
+- **Prefill and repeat.** Next year's form starts from last year's answers and asks what changed; a form is
+  opened for a year and closed at a deadline. Who has not answered is visible to its owner.
+
+### 5.4 Asks between departments
+
+A structured ask from one department to another is **a task on the receiving department with a linked form**:
+the task's slot holder answers on the department's behalf, the form is the answer, and the task completes when
+it is submitted. It needs the same new task-to-item link as contributed message blocks (§4.4). It is not a
+message, because messages here are one-way and Humans has no inbox.
 
 ---
 
-## 6. How the two parts share machinery
+## 6. Participant reports: extend Concerns
 
-| Shared piece | In messages | In forms |
+The draft Concerns design already has the right case shape: a category routes to a **handling task**, with
+private or public visibility, recusal, a case log and a documentation checklist, and it rejects Surveys and
+Issues as the engine for case handling. It is built around concerns about people in roles, tasks and teams.
+
+Proposal: **extend Concerns rather than build a third thing.**
+
+- Add a **subject kind** for situations (a place, a barrio, an incident), beside task, team and person in a role.
+- A **category carries an intake form** from the engine (§5.1): a sound incident category asks its own questions
+  and routes to the sound handling task; a consent incident keeps its own, more sensitive pathway.
+- **Routing is a handling task**, as Concerns already specifies, and Tasks is built.
+- **Anonymous reporters.** The draft leaves anonymous reporting open; reports need it. An anonymous reporter
+  cannot be followed up with, so a reply-token (the reporter keeps a link to the thread and Humans never learns
+  who they are) is the option to consider.
+- Panels and decisions that remove someone from a role stay as designed and are simply not used by situation
+  reports.
+- Visibility: a report about a situation is private to its handlers by default; reporter identity is visible
+  only to handlers.
+
+This needs the Concerns draft updated and moved onto main; what has changed since 2026-10-19 is to be added by
+its author. Issues stays for product bugs, features and questions.
+
+---
+
+## 7. How the pieces share machinery
+
+| Shared piece | In messages | In forms and reports |
 |---|---|---|
 | Audience sources (§4.2) | Who receives | Who may respond, who may read |
-| Block with owner and visibility rule | A department's part of a message | A department's questions and who reads their answers |
+| Block with author and visibility rule | A department's part of a message | A department's questions, and who reads their answers |
 | Ask someone to contribute | A task to write a block | A task to fill in a form |
 | Anonymity and sensitivity | Not needed | Reports |
 | Notifications | Ask, approval, queue events | New answer for a reader |
 
-This is a reason to design the block and audience pieces once, not a decision to build one module; see §10.
+This is a reason to design the block and audience pieces once, not a decision to build one module.
 
-## 7. Relationship to UI/UX §7c
+## 8. Relationship to UI/UX §7c
 
 Unchanged: one Message button wherever messaging makes sense; one compose screen with To, From and Message;
 big sends ask once; opt-outs, audit and rate limits live in the one flow.
@@ -251,34 +306,37 @@ This spec adds to §7c:
 - **A "Contribute" view** for people asked to write a block, and a queue page for audience owners.
 - UI/UX §7c would shrink to the entry points and layout, pointing here for behaviour.
 
-## 8. Fit with the architecture rules
+## 9. Fit with the architecture rules
 
 - Messaging needs its own tables (messages, blocks, queue items, grants), so it is a **section**, not an
   orchestrator. Email stays transport only; crosscuts never call sections, so audience resolution is done by the
   messaging section through section contracts.
-- Audience sources, and the identity and reach seams, are **new public surface** and need Peter's sign-off,
-  with the existing options considered and rejected (Shifts' composer, Teams' send-as, Camps' contact) as
-  the first adopters, not parallel copies.
+- Audience sources, the identity and reach seams, the question engine's read contract and the task-to-item link
+  are **new public surface** and need Peter's sign-off, with the existing options considered and rejected
+  (Shifts' composer, Teams' send-as, Camps' contact, Surveys) as the first adopters, not parallel copies.
+- The engine is a section that absorbs Surveys' data over time. Subject records stay with their subject's
+  section, which holds a reference to the submission, not a copy of the answers.
 - Avoid the word *campaign* (Campaigns is code distribution). Campaign waves could later be one client of the
-  pipeline.
-- Forms, if separate, is its own section; it reads audiences through the same seam and publishes answers
-  through read contracts.
+  messaging pipeline.
 - Existing senders migrate to the shared pipeline one at a time; the old pages keep working until each is moved.
 
-## 9. Example use cases (to evaluate, not committed)
+## 10. Example use cases (to evaluate, not committed)
 
 1. Comms sends an event-week reminder to all confirmed volunteers; each department adds a block for its own
-   shifters (contributed by asking).
+   shifters (contributed through a task).
 2. A department messages its own shifters with a block per shift type (sender-written).
 3. LNT messages the LNT lead of every barrio (direct).
 4. Any department with news for barrio leads submits it; Barrio Support's daily bundle carries it
    (via Barrio Support).
 5. A post-event thank-you to everyone who worked, with their shifts omitted.
-6. A barrio application where sound questions go to one department and placement to City Planning.
-7. A city-planning form whose power questions also reach Power.
-8. A participant sound report that reaches whoever handles sound, without opening the sensitive consent pathway.
+6. A barrio registration where sound questions go to Sound and City Planning, placement to City Planning, and
+   power to Power.
+7. An art project registration on the same path, with Creativity managing applications and placement.
+8. Each department fills a yearly needs form; City Planning and Power read the placement and power answers.
+9. Sound asks Creativity a structured question; it arrives as a task with a form.
+10. A participant sound report reaches whoever handles sound, without opening the sensitive consent pathway.
 
-## 10. Open questions
+## 11. Open questions
 
 **Messaging**
 - Where do reach grants live: on the barrio role definition (Camps) or as rows in the messaging section with a
@@ -291,18 +349,22 @@ This spec adds to §7c:
 - Google groups: retire role groups and shift lists, or keep them announce-only? Decide after the replacement
   works.
 
-**Forms**
-- Which subjects exist: barrios (yes), art projects (they have no home in Humans yet), departments?
-- Is a block's reader a department, a task, or both?
-- Should anonymous reports allow follow-up through a reply-token?
-- One Forms section absorbing Surveys, or a new section beside it that Surveys later migrates into?
+**Forms and subject records**
+- Where do typed answers live long term: only in the engine, read by key, or do some stay typed in the subject's
+  section? What happens to Camps' eight existing fields?
+- Who owns a question that two departments both depend on? Proposed: the department that wrote it; the others
+  read.
+- Is the new art section its own spec? What are art's subjects, leads and approval flow?
+- Placement of art and department installations: typed per kind, or a shared model (reopening #521)?
+- One engine section absorbing Surveys, or a new section beside it that Surveys later migrates into?
 - What remains of Surveys once assembly votes are in Governance?
 
-**Shared**
-- One block-and-audience design for messages and forms, or two that rhyme?
-- Which spec the Forms part moves to once it matures.
+**Reports and asks**
+- Concerns: what has changed since 2026-10-19, and does a situation subject fit its model?
+- Anonymous follow-up through a reply-token: yes or no?
+- The task-to-item link (§4.4, §5.4): a field on `TaskItem`, or owned by the linked section?
 
-## 11. Suggested order
+## 12. Suggested order
 
 1. Reach grants and audience sources, with one existing sender (Shifts coordinator message) moved onto the
    shared pipeline: proves the seam with no new feature.
@@ -310,5 +372,7 @@ This spec adds to §7c:
    and audit.
 3. Bundle queue for Barrio Support, replacing the role groups' use.
 4. Merge fields and sender-written blocks.
-5. Contributed blocks, first by notification, then by task once Tasks exists.
-6. Forms, in its own spec, after the block and audience pieces are settled.
+5. Task-to-item link; contributed blocks through tasks.
+6. Question engine with department-authored blocks, first on barrio registration.
+7. Art section and department yearly needs forms on the same engine.
+8. Concerns updated and extended for situation reports.
