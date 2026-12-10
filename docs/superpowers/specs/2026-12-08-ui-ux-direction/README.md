@@ -10,9 +10,8 @@ how people find their way around Humans and get things done in it.
 All screenshots are static renders of clickable prototypes with **fake data**. Interactive version:
 the "Group workspace layouts" design canvas (ask for the link).
 
-**Wording.** This spec says *department* where the code says *Team*, and avoids "member". The screenshots predate
-this and still show "Teams", "Membership" and July event dates (the 2027 event is in June); read them as layouts,
-not labels.
+**Wording.** This spec says *department* where the code says *Team*, and avoids "member". Screenshots use the
+readable V1 style from §7d. The small "explored" thumbnails in §5.6 are older and keep the old labels.
 
 **Breadcrumbs.** Most go. A page keeps a single back link only when it sits under another one (a project under its
 department, a tool under its department page).
@@ -82,7 +81,7 @@ Clicking **Participate** or **Event** itself lands on a dashboard that summarise
 
 ## 4. Departments index: your departments and open roles
 
-![Departments index](screenshots/teams-index-desktop.png)
+![Departments index](screenshots/departments-index-desktop.png)
 
 Your departments first (with an "actions needed" count), then **Open roles across all departments**, then the directory.
 
@@ -92,14 +91,14 @@ Your departments first (with an "actions needed" count), then **Open roles acros
 
 ### 5.1 Department home: an overview built around tasks
 
-![Department home](screenshots/team-home-desktop.png)
+![Department home](screenshots/department-home-desktop.png)
 
 - **My tasks** at the top, with flags for what needs *you* (confirm a topic, review a pick-up request).
 - **Timeline** as the main view: the department's tasks from now to the event, coloured by staffing — sage filled,
   amber partly filled ("1 of 2"), rust outline unfilled ("needs 1"), recurring tasks as repeated blocks, a today line
   and the event marker. Click an unfilled bar to claim it:
 
-  ![Claiming from the timeline](screenshots/team-home-desktop-claim.png)
+  ![Claiming from the timeline](screenshots/department-home-desktop-claim.png)
 
 - **Roles:** who holds the standing roles, which are open ("I'm interested"), and the people pools (e.g. call hosts).
   Roles are standing; tasks are one-offs; both can grant access to the department's tools.
@@ -114,13 +113,13 @@ scheduling a community call creates its "Host the call" task.
 
 | Tasks tool: list (staffing lives here) | Tasks tool: board |
 |---|---|
-| ![](screenshots/team-tasks-list-desktop.png) | ![](screenshots/team-tasks-board-desktop.png) |
+| ![](screenshots/department-tasks-list-desktop.png) | ![](screenshots/department-tasks-board-desktop.png) |
 
-![Community calls, a Comms-only module](screenshots/team-calls-desktop.png)
+![Community calls, a Comms-only module](screenshots/department-calls-desktop.png)
 
 ### 5.3 On a phone
 
-<img src="screenshots/team-home-phone.png" width="390" alt="Department home on a phone">
+<img src="screenshots/department-home-phone.png" width="390" alt="Department home on a phone">
 
 My tasks first, then the timeline as a "next 8 weeks" list with tappable unfilled pills, tools as tiles, roles,
 next meeting, and the description collapsed at the end.
@@ -292,6 +291,52 @@ department's group address; the message itself always comes from Humans. Humans 
 
 ---
 
+## 7d. Readability and accessibility
+
+**Why.** People told us Humans takes a lot of effort to read ("the colours, fonts… I need to dedicate loads of
+attention"), and one person had to switch to a screen reader. An audit against WCAG 2.2, the W3C guidance for
+cognitive and learning disabilities, and dyslexia style guides backs this up. Body text passes (12:1), but:
+
+| Barrier | Today |
+|---|---|
+| Tiny, faint secondary text | 28 CSS rules under 12px; ~1,000 `.small` and ~1,400 `.text-muted`; nav, table headers and labels in letter-spaced capitals |
+| Display serif doing UI work | Cormorant Garamond (hairline strokes, small x-height) on every form label, card header, tab and notification title, 11.5–17px |
+| Status colours fail contrast | white on warning 3.0:1 (107 views), warning text 2.7:1 (42), white on success 3.6:1 (91), nav badge 2.9:1; outline borders 1.5–2.3:1 |
+| Adaptations hard to reach | High contrast only behind the avatar menu after login; no text size or plain-font option; no forced-colors support |
+| Screen-reader noise | 1,175 of 1,240 icons not hidden; 52 icon-only buttons unnamed; unlabelled top nav; card titles as h5/h6; axe only run by hand |
+
+**Direction (V1 "Warm, readable").** Keep the Humans warm palette, fix how it's used:
+
+- Text at least 16px; nothing under 14px. Body line height 1.5.
+- Every text colour at least 7:1 on its background; borders and focus rings at least 3:1. Sepia is never used for text.
+- Sentence case everywhere, no letter-spaced capitals, no italics for information.
+- Cormorant only for page titles (28px and up); everything else Source Sans 3.
+- Status is never colour alone: an icon and a word, and on the timeline a pattern too (unfilled = dashed + hatch,
+  partly filled = half fill). The timeline also has a "view as a list" alternative.
+- At most three button styles (primary, secondary, text link). Gold primary buttons carry a dark border.
+- Real heading order, decorative icons hidden, every icon-only button named.
+- The side column stays on desktop; on phones the **contact point comes right after the header**, so someone new
+  can act first.
+
+![Department home, V1](screenshots/department-home-desktop.png)
+
+**Display settings.** An "Aa" icon button in the top bar, styled like the calendar icon so it doesn't compete with
+Manage, opens a panel for everyone, including guests and the login page: text size (100 / 125 / 150%), contrast
+(standard / high), font (standard / easy-read, e.g. Atkinson Hyperlegible) and motion. Defaults follow the device
+(`prefers-contrast`, `prefers-reduced-motion`, `forced-colors`). On phones it is also a row in the avatar menu. This
+replaces the high-contrast toggle in the avatar menu; no third-party overlay.
+
+| Panel open | 150% text + high contrast | Phone |
+|---|---|---|
+| ![](screenshots/display-panel-desktop.png) | ![](screenshots/display-panel-desktop-150-high.png) | ![](screenshots/display-panel-phone.png) |
+
+**Making it stick.** Run axe in CI on key pages; test with VoiceOver and NVDA, ideally with the person who raised it;
+a rule in DESIGN.md and the look-check rubric for the numbers above.
+
+**Order.** (1) tokens: text sizes, muted colour, status colours, fonts — mostly CSS, lands everywhere at once;
+(2) screen-reader fixes: one icon helper, names, landmarks, headings; (3) the Display panel; (4) layouts per page
+as the workspace work reaches them.
+
 ## 8. Next: permissions (outline only)
 
 The community agreed that taking on a role or task should grant the access it needs. Main already has most of this:
@@ -304,13 +349,14 @@ projects become owners. Any automatic grant needs Peter's explicit approval befo
 
 ## 9. Suggested order (lowest risk first)
 
-1. Header actions pilot on Department and Camp (§6.1) — no new surface.
-2. Move admin-only links out of everyday menus.
-3. Shared layout utility + header actions rollout (§6.2–6.3).
-4. Tables: act in place, then cards on phones, then bulk select (§7).
-5. Nav regroup to Participate / Event / Manage, with landing pages (§2–3).
-6. Department workspace: department home, tools as pages, module-tasks link (§5).
-7. Permissions bridge (§8), behind Peter's approval.
+1. Readability tokens and screen-reader fixes (§7d) — CSS and shared partials, lands everywhere.
+2. Header actions pilot on Department and Camp (§6.1) — no new surface.
+3. Move admin-only links out of everyday menus.
+4. Shared layout utility + header actions rollout (§6.2–6.3).
+5. Tables: act in place, then cards on phones, then bulk select (§7).
+6. Nav regroup to Participate / Event / Manage, with landing pages (§2–3).
+7. Department workspace: department home, tools as pages, module-tasks link (§5).
+8. Permissions bridge (§8), behind Peter's approval.
 
 ## 10. Open questions
 
