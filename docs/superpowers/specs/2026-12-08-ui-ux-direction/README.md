@@ -100,7 +100,9 @@ The page shows what fits the viewer, and each view has one main action. (The can
 |---|---|---|
 | ![](screenshots/dept-visitor-desktop.png) | ![](screenshots/dept-involved-desktop.png) | ![](screenshots/dept-coordinator-desktop.png) |
 
-- **Visitor** (not involved yet): "Get involved" and Follow; the **contact point first**; "How you can help" with
+Cards keep a fixed home in every view; only which side card comes first changes (§6.2).
+
+- **Visitor** (not involved yet): "Get involved" and Follow; the **contact point first in the side column**; "How you can help" with
   open roles and tasks; Projects; Next meeting (open to all). No timeline, tools or task lists.
 - **Involved** (holds a task or role here): a slim **"Needs you"** strip with at most two actions here and "All your
   tasks →" to the personal Tasks page, instead of a full My tasks list. Then the **timeline** of who's needed and
@@ -132,8 +134,8 @@ scheduling a community call creates its "Host the call" task.
 |---|---|---|
 | <img src="screenshots/dept-visitor-phone.png" width="250" alt="Visitor on a phone"> | <img src="screenshots/dept-involved-phone.png" width="250" alt="Involved on a phone"> | <img src="screenshots/dept-coordinator-phone.png" width="250" alt="Coordinator on a phone"> |
 
-Same order as desktop, single column: a visitor sees the contact point right after the header; a coordinator sees
-the tools as tiles there instead. The timeline becomes a "next 8 weeks" list.
+The first side card sits right after the header: the contact point for a visitor, the next meeting for someone
+involved, the tools for a coordinator. The other side cards follow the main content. The timeline becomes a "next 8 weeks" list.
 
 ### 5.4 Same shell for barrios and art projects
 
@@ -194,7 +196,16 @@ list of people. The earlier branch planned the fix; we keep it:
    at every width, and DESIGN.md already prescribes it. Pilot: Department details (Join / Request / Leave, Calendar) and
    Camp details (Contact). No new component, contract or CSS.
 2. **A shared main / glance / aside layout** (CSS only): on phones the glance cards sit right after the header and
-   before the main content; on desktop they top the side column.
+   before the main content; on desktop they top the side column. The rule that keeps it predictable:
+   - **Every card has a fixed home**, main column or side column, the same for every viewer. A card never jumps
+     between columns depending on who's looking.
+   - **What varies by viewer is only which cards show and the order of the side cards.** A page declares that
+     order per involvement (visitor / involved / coordinator).
+   - **Desktop:** side cards in that order. **Phone:** the first side card goes in the glance slot right after the
+     header (compact), then the main column, then the remaining side cards in order.
+   - So the thing a viewer most needs is always in the same place for them: top of the side column on desktop,
+     top of the page on a phone. Department page: visitor → contact point, involved → next meeting, coordinator →
+     department tools.
 3. **Secondary cards collapse** on phones (`<details>`).
 4. **Later, only if still needed after 1–3:** a sticky action bar and jump chips on long pages. (We dropped the
    swipeable "at a glance" carousel from the earlier prototype.)
