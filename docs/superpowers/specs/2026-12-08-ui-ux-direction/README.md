@@ -70,7 +70,8 @@ Clicking **Participate** or **Event** itself lands on a dashboard that summarise
 ![Participate landing](screenshots/participate-desktop.png)
 
 - **Participate:** a personal strip (next shift, open tasks, actions needed), one card per section with a key figure
-  and one line of orientation, and a "New here? Start with…" row.
+  and one line of orientation, **open roles** across departments ("See all roles"), and **working groups** with
+  their goal and end date. "New here? Start with…" is collapsed at the bottom.
 - **Event:** dates and days to go, cards for Barrios, Art, Events, City, Tickets, Guide, and a key-dates line.
 
 | Event landing | Participate on a phone |
@@ -83,26 +84,34 @@ Clicking **Participate** or **Event** itself lands on a dashboard that summarise
 
 ![Departments index](screenshots/departments-index-desktop.png)
 
-Your departments first (with an "actions needed" count), then **Open roles across all departments**, then the directory.
+Your departments first (with an "actions needed" count), then **Open roles across all departments** with an obvious
+"See all roles" button, then the directory grouped by cluster, then **working groups** (goal, end date, affected
+departments, "join by taking a task").
 
 ---
 
 ## 5. The department page as a workspace
 
-### 5.1 Department home: an overview built around tasks
+### 5.1 Department home: it changes with your involvement
 
-![Department home](screenshots/department-home-desktop.png)
+The page shows what fits the viewer, and each view has one main action. (The canvas has a switcher to compare them.)
 
-- **My tasks** at the top, with flags for what needs *you* (confirm a topic, review a pick-up request).
-- **Timeline** as the main view: the department's tasks from now to the event, coloured by staffing — sage filled,
-  amber partly filled ("1 of 2"), rust outline unfilled ("needs 1"), recurring tasks as repeated blocks, a today line
-  and the event marker. Click an unfilled bar to claim it:
+| Visitor | Involved | Coordinator |
+|---|---|---|
+| ![](screenshots/dept-visitor-desktop.png) | ![](screenshots/dept-involved-desktop.png) | ![](screenshots/dept-coordinator-desktop.png) |
+
+- **Visitor** (not involved yet): "Get involved" and Follow; the **contact point first**; "How you can help" with
+  open roles and tasks; Projects; Next meeting (open to all). No timeline, tools or task lists.
+- **Involved** (holds a task or role here): a slim **"Needs you"** strip with at most two actions here and "All your
+  tasks →" to the personal Tasks page, instead of a full My tasks list. Then the **timeline** of who's needed and
+  Projects. Tools, meeting and contact sit in the side column.
+- **Coordinator:** "Review 2 requests"; **department tools first**, then Needs you, timeline, Projects and Roles
+  ("See all roles").
+- **Timeline:** tasks from now to the event, by staffing: filled, partly filled ("1 of 2"), unfilled ("needs 1"),
+  each with an icon, word and pattern; recurring tasks as repeated blocks; today line and event marker. Click an
+  unfilled bar to claim it:
 
   ![Claiming from the timeline](screenshots/department-home-desktop-claim.png)
-
-- **Roles:** who holds the standing roles, which are open ("I'm interested"), and the people pools (e.g. call hosts).
-  Roles are standing; tasks are one-offs; both can grant access to the department's tools.
-- **Rail:** Department tools (each with a status line), Contact point, Next meeting.
 
 ### 5.2 Department tools open as their own pages
 
@@ -119,32 +128,38 @@ scheduling a community call creates its "Host the call" task.
 
 ### 5.3 On a phone
 
-<img src="screenshots/department-home-phone.png" width="390" alt="Department home on a phone">
+| Visitor | Involved | Coordinator |
+|---|---|---|
+| <img src="screenshots/dept-visitor-phone.png" width="250" alt="Visitor on a phone"> | <img src="screenshots/dept-involved-phone.png" width="250" alt="Involved on a phone"> | <img src="screenshots/dept-coordinator-phone.png" width="250" alt="Coordinator on a phone"> |
 
-My tasks first, then the timeline as a "next 8 weeks" list with tappable unfilled pills, tools as tiles, roles,
-next meeting, and the description collapsed at the end.
+Same order as desktop, single column: a visitor sees the contact point right after the header; a coordinator sees
+the tools as tiles there instead. The timeline becomes a "next 8 weeks" list.
 
 ### 5.4 Same shell for barrios and art projects
 
 Barrios and art projects are groups with people, roles, tasks and tools, like departments. Barrio Support manages barrios
-the way Creativity would manage art projects (applications, grants, placement, communication). Art projects could
-simply be projects led by Creativity (see §5.5) rather than a separate module copied from barrios.
+the way Creativity would manage art projects (applications, grants, placement, communication). Since a project
+is now a task list (§5.5), art projects, which have their own people, applications and grants, fit better as an
+**Art** module in Creativity, like barrios.
 
 ### 5.5 Departments, projects, working groups and clusters
 
 The community structure doc ("How the community runs itself", the agreed starting point) defines these units.
-Humans models them as **one team entity with a kind**, plus a light grouping for clusters:
+Humans models departments and working groups as **teams with a kind**, projects as **lists of tasks**, and clusters
+as a light grouping:
 
 | Unit | In Humans | Notes |
 |---|---|---|
-| **Department** | A top-level team, kind *Department* | Standing. Its six core tasks (Coordination, Recruitment, Contact point, Reporter, Meeting organiser, Panel representative) come from a template; "no coordinator" raises a flag. Coordinator is a role, not a project. |
-| **Project** | A sub-team of its owner department, kind *Project*, plus a list of **contributing departments** | One owner, others contribute; tasks are held by people, so people from any department take part. Some projects are time-bound, others are like sub-departments that don't need the full set of core roles. Shown on the owner's and the contributors' pages. Led by a Lead role. |
-| **Working group** | A top-level team, kind *Working group* | Goal, end date, affected departments, status Proposed → Active → Closed with an outcome (Done / Adopted / Recurring project / New department). Becoming a project = move under a department; becoming a department = change of kind. |
+| **Department** | A top-level team, kind *Department* | Standing. Its six core tasks (Coordination, Recruitment, Contact point, Reporter, Meeting organiser, Panel representative) come from a template; "no coordinator" raises a flag. Coordinator is a role. |
+| **Sub-team** | A child team of a department, as today | What Peter calls a "project" in budgeting: an internal **account** that pays for things (water, container moves). Kept as sub-teams; not a project in the UI. |
+| **Project** | A **list of tasks** with a goal, a Lead, an owner department and **contributing departments** | Dani's model. A task can be in several projects. Has its own overview page (goal, lead, progress, its tasks on a timeline) and shows on the owner's and contributors' department pages. Some are yearly, some one-off. |
+| **Working group** | A top-level team, kind *Working group* | Goal, end date, affected departments, status Proposed → Active → Closed with an outcome (Done / Adopted / Recurring project / New department). Adopted work becomes a project of a department; becoming a department = change of kind. |
 | **Cluster** | A grouping of departments (and optionally single projects) | No authority, tasks or permissions: navigation, cluster meetings and shared milestones. Waits for Dani's mapping. |
 
-- **Projects stay one level deep** under departments for now.
-- **A project feels like a tag where that helps:** a department's timeline can group its tasks by project, and each
-  project still has its own page (same workspace layout) for its Lead, timeline and budget.
+- **Why projects aren't teams:** a task in several lists, shared across departments, with no membership list of its
+  own, is a grouping of tasks, not a group of people. "People on this project" = the people holding its tasks.
+- **Naming:** "project" means Dani's task lists in the UI; Peter's budget accounts stay sub-teams. Needs Peter's OK,
+  since his code may already use the word.
 - **Access:** the default is that access comes from the tasks and roles that need it, not from belonging to a
   department. Whether a department can instead give access by membership (as today's Google group sync does) is to
   be discussed; it could be the coordinator's choice per department.
@@ -246,10 +261,8 @@ ideas stay with the Tasks spec.)
 - A build check that flags primary action buttons placed in a side column, so §6 doesn't regress.
 
 **The department page by involvement**
-The same department page shows what fits the viewer: a **visitor** sees what the department does, open roles and how to join;
-a **contributor** adds the tasks that fit them; a **task holder** sees My tasks first; a **coordinator** gets the
-review and staffing cues. Each view has a designed empty state (no tasks yet, no meeting scheduled, no open roles)
-that says what to do next. The screenshots above show the coordinator view.
+Now drawn in §5.1 (visitor, involved, coordinator). Still to add: each view's designed empty state (no tasks yet,
+no meeting scheduled, no open roles) that says what to do next.
 
 ---
 
