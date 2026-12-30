@@ -29,7 +29,7 @@ date from the entity's page, and each department sees the answers it needs and c
 | **Record** | One entity's answers for one event. Living, not a one-time submission. |
 | **Managing department** | Writes the block, reads its answers, decides late changes. Exactly one per block. |
 | **Reader department** | Reads a block's answers without managing it. Any number. |
-| **Form editor** | The department that makes one form make sense as a whole: confirms blocks and orders them. Barrio Support for barrios, Creativity for art projects, Production for departments **[OPEN]**. |
+| **Form editor** | The department that makes one form make sense as a whole: orders blocks and can hold one that causes a problem. Barrio Support for barrios, Creativity for art projects, Production for departments **[OPEN]**. |
 
 **A block is written once and can be asked of several kinds of entity.** Power writes one Power block, asks it of barrios,
 departments and art projects, then reads one table across all of them. A question can be limited to some kinds of
@@ -42,13 +42,19 @@ entity ("only barrios").
 
 ### Getting a block into a form
 
-1. The managing department writes the block and proposes it for one or more forms.
-2. Each form's editor confirms it, or sends it back with a comment: a duplicate, unclear, too long, a clashing deadline. The editor
-   doesn't rewrite another department's questions.
-3. The editor places it in order, previews the whole form as an entity will see it, and opens it. More blocks can be added later.
+Blocks go ahead unless someone raises a problem. The editor has a veto, not an approval step.
 
-A block waits for each form separately, so it can be open for barrios while Creativity is still looking at it. Once open, rewording needs no
-new confirmation; a new question or an earlier deadline does.
+1. The managing department writes the block, chooses which kinds of entity it asks, and sets an opening date at least **5 days** ahead
+   **[OPEN: how long]**.
+2. The editors of those forms are told at once and can preview the block in place. They can reorder it, comment, or
+   **hold** it with a reason: a duplicate, unclear, too long, a clashing deadline. They don't rewrite another department's questions.
+3. On the opening date the block opens by itself, unless it is on hold. An editor can also open it early.
+
+A hold covers one form only, so a block can open for barrios while Creativity holds it for art projects. It lasts until the editor lifts
+it. The department sees the reason and can change the block. A block nobody has placed goes at the end.
+
+Once a block is open, changes to it go live at once and the editor is told. The editor can still hold an open block: no one can fill it in
+or gets reminders, and answers are kept.
 
 ```
 Power block ──┬─ Barrio form ───── record: Barrio A, Barrio B …
@@ -116,7 +122,7 @@ entity is told and the history shows who did it.
 **History.** Every change to a done block keeps the old value, new value, who and when. Visible to everyone who can
 see the block.
 
-**Next event.** Each department copies its own block and proposes it again; the editor starts from the last order. Records start from last
+**Next event.** Each department copies its own block and sets a new opening date; the editor starts from the last order. Records start from last
 event's answers, marked *carried over*. Each block has to be looked at and marked done again. A question can be set
 not to carry over. Entities with no earlier record start empty.
 
@@ -132,10 +138,11 @@ not to carry over. Entities with no earlier record start empty.
 | Managing department | Corrections only | Its block, all entities | Its block | Its block | Its block |
 | Person looking after a block | Corrections only | That block, all entities | That block | | That block |
 | Reader department | | Blocks it reads, all entities | | | |
+| Holder of the barrio role named on a block | That block | Every non-sensitive block of their barrio, and that block | | | |
 | Form editor | | Which blocks are done, not the answers | | | |
 | Everyone else | | | | | |
 
-The form editor confirms, orders and opens blocks in its own form. To read answers it has to be a reader of the block.
+The form editor orders, holds and opens blocks in its own form. To read answers it has to be a reader of the block.
 
 - **Nothing is public.** An answer never shows on a public page. A question's answer going public would be a separate decision.
 - **Being in a department isn't enough.** "Managing department" means its coordinator, or someone whose role there carries the
@@ -153,7 +160,7 @@ New permissions, given through roles as today:
 | `Forms.Fill` | the entity | Fill in every block of its record |
 | `Forms.Ask` | a department | Write its blocks and questions |
 | `Forms.Read` | a department | Read answers to blocks it manages or reads |
-| `Forms.Edit` | a department | Confirm, order and open blocks in the forms that department edits |
+| `Forms.Edit` | a department | Order, hold and open blocks in the forms that department edits |
 | `Forms.Follow` | a department | Follow up on its blocks: see who hasn't answered, remind them, decide changes, correct, extend deadlines |
 
 A department's coordinator holds all of these automatically, as with every permission today.
@@ -164,10 +171,13 @@ Which department edits which form is a setting an Admin changes.
 **Delegating one block.** Permission keys are fixed in code, so there can't be one per block. Instead, a block can name who looks
 after it: a role in the managing department. That role follows up on that block only.
 
-**In a barrio, the lead fills in the form.** Leads can't delegate it in the first version. Later, a block could name a barrio
-role, such as Power contact, whose holder can fill it in. Camps Admins define those roles once for all barrios
-(`/Camps/Admin/Roles`), so no lead would have to set anything up. They are held per event, so last event's Power contact could not
-edit this event's answers.
+**In a barrio, a block can name one barrio role** that fills it in, chosen by the managing department: Power's block names Power contact.
+- Camps Admins define these roles once for all barrios (`/Camps/Admin/Roles`), and leads already assign people to them. Nobody sets up
+  anything extra.
+- The lead can always fill in every block. If the role is empty or no role is named, it is the lead's job.
+- Roles are held per event, so last event's Power contact can't edit this event's answers.
+- The block points at the role by id, so renaming the role changes nothing. If the role is deactivated, the lead takes over.
+- Leads can't delegate a block any other way.
 
 **Tasks later.** "Fill in our power needs" or "Follow up on the Power block" could be a task that carries the permission for that
 block and, for filling in, completes when the block is done. That needs a link from a task to a block, and tasks that carry permissions; both
@@ -182,7 +192,7 @@ are the pieces it has to place:
   the record as a page under that entity.
 - **On a department's page**, two separate things: *Our information* (its own record) and *What we ask* (its blocks, the
   answers as a table with one row per entity, changes to review, who to follow up with).
-- **For a form editor:** blocks waiting for confirmation, the order, a preview, and how far each entity is.
+- **For a form editor:** blocks about to open or on hold, the order, a preview, and how far each entity is.
 - **Following up:** the department's list of who hasn't answered its block, with a reminder button and the last reminder sent.
 - **Things to do** on Home: blocks you can fill in with a deadline close, and changes waiting for you.
 
@@ -192,15 +202,16 @@ Answers can be filtered and exported by whoever may read them. The download is a
 
 | When | Who | How |
 |---|---|---|
-| Block proposed for a form | Form editor | At once |
-| Block confirmed or sent back | Managing department | At once |
+| Block scheduled, or an open block changed | Form editor | At once |
+| Block held, commented on or released | Managing department | At once |
 | Block opens, or a required question is added | People who can fill in the block | Once |
 | Deadline in 14 and 3 days, block not done | People who can fill in the block | Once each |
 | Change to a done block before the deadline | Managing and reader departments | One daily summary |
 | Change request | Whoever follows up on the block | At once |
 | Decision on a request | Person who asked; readers if approved | At once |
 
-Blocks that open on the same day are announced in one message.
+Blocks that open on the same day are announced in one message. When a block names a barrio role, its holder gets these messages; the lead gets
+them if the role is empty, and the last reminder either way.
 
 ## 8. Fit with the code
 
@@ -211,12 +222,13 @@ carry over. Surveys stays as it is.
 - **Owns:** blocks, questions, records, answers, change requests, history. Records are keyed by entity kind, entity
   id and Settings event id, never by year.
 - **Entities come from their sections.** Camps, Teams and later Art tell Forms, through a contract, which entities take
-  part in an event and who leads them. Forms never reads their tables.
+  part in an event, who leads them, and who holds a given barrio role. Camps' contract gives role names only
+  today; it needs to give ids. Forms never reads their tables.
 - **Cards go through page slots.** The barrio page has a general one (`ICampPart`). Teams needs a new one, like the one Tasks uses.
 - **Deleting an entity** removes its records. Camps already announces this (`ICampDeletionListener`).
 - **Other sections read answers by key** through a read contract (City Planning, a Power section, Store). They never write to
   Forms, and Forms never writes to them. A question that software reads can't be removed without that section's agreement.
-- **Audit:** confirming, sending back and opening a block, reminders, decisions, corrections, extensions, exports, and changes to who can read a block.
+- **Audit:** opening, holding and releasing a block, reminders, decisions, corrections, extensions, exports, and changes to who can read a block.
 - **GDPR:** export covers the changes and requests a person made and answers that name them. Erasure removes the person from
   those and keeps the entity's answer. Free text and files can hold personal data: sensitive blocks are cleared a set time after the
   event **[OPEN: how long]**. Health data must not be asked here.
@@ -229,10 +241,10 @@ Camps also keeps approving registrations: a finished record doesn't admit a barr
 
 ## 9. Building it in steps
 
-1. **Departments.** Blocks, questions and fixed-row tables, confirming and ordering, filling in, deadlines, states, history, answer table, export and following up.
+1. **Departments.** Blocks, questions and fixed-row tables, ordering and holding, filling in, deadlines, states, history, answer table, export and following up.
    Change after the deadline: only by the managing department.
 2. **Late changes and messages.** Change requests, decisions, reminders, daily summary.
-3. **Barrios.** Camps as an entity source, filled in by leads. Barrio roles on a block can follow.
+3. **Barrios.** Camps as an entity source, filled in by leads and by the barrio role named on a block.
 4. **Next event.** Copying blocks and carrying answers over.
 5. **Answers for software.** The read contract, with the first section that needs it.
 6. **Art projects,** once an Art section exists. That is the point where applications could move into Humans.
