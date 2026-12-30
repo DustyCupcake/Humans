@@ -29,7 +29,7 @@ date from the entity's page, and each department sees the answers it needs and c
 | **Record** | One entity's answers for one event. Living, not a one-time submission. |
 | **Managing department** | Writes the block, reads its answers, decides late changes. Exactly one per block. |
 | **Reader department** | Reads a block's answers without managing it. Any number. |
-| **Form editor** | The department that makes one form make sense as a whole: orders blocks and can hold one that causes a problem. Barrio Support for barrios, Creativity for art projects, Production for departments **[OPEN]**. |
+| **Form editor** | The department that makes one form make sense as a whole: sets its opening date, orders blocks and can hold one that causes a problem. Barrio Support for barrios, Creativity for art projects, Production for departments **[OPEN]**. |
 
 **A block is written once and can be asked of several kinds of entity.** Power writes one Power block, asks it of barrios,
 departments and art projects, then reads one table across all of them. A question can be limited to some kinds of
@@ -44,17 +44,20 @@ entity ("only barrios").
 
 Blocks go ahead unless someone raises a problem. The editor has a veto, not an approval step.
 
-1. The managing department writes the block, chooses which kinds of entity it asks, and sets an opening date at least **5 days** ahead
-   **[OPEN: how long]**.
-2. The editors of those forms are told at once and can preview the block in place. They can reorder it, comment, or
-   **hold** it with a reason: a duplicate, unclear, too long, a clashing deadline. They don't rewrite another department's questions.
-3. On the opening date the block opens by itself, unless it is on hold. An editor can also open it early.
+**Each form opens once, as a whole.** The editor sets one opening date per form and event.
 
-A hold covers one form only, so a block can open for barrios while Creativity holds it for art projects. It lasts until the editor lifts
-it. The department sees the reason and can change the block. A block nobody has placed goes at the end.
+1. Before that date, departments add their blocks. The editor and every department with a block in the form can preview all of it.
+2. The editor can reorder blocks, comment, or **hold** one with a reason: a duplicate, unclear, too long, a clashing deadline. They
+   don't rewrite another department's questions.
+3. On the date the form opens with every block that isn't on hold, and everyone who fills it in gets **one message**.
 
-Once a block is open, changes to it go live at once and the editor is told. The editor can still hold an open block: no one can fill it in
-or gets reminders, and answers are kept.
+**After opening, changes and new blocks go live at once.** There is no waiting period and no new announcement; the editor is told and can
+still hold a block. If a change needs a new answer, the block goes back to *In progress* and shows in things to do, and the usual deadline
+reminders cover it.
+
+A hold covers one form only, so a block can be live for barrios while Creativity holds it for art projects. It lasts until the editor lifts
+it. While an open block is on hold, no one can fill it in or gets reminders, and answers are kept. A block nobody has placed goes at the
+end.
 
 ```
 Power block ──┬─ Barrio form ───── record: Barrio A, Barrio B …
@@ -82,7 +85,7 @@ and phone number, so contact details stay in one place.
 
 **Changing questions after the form opens:**
 - Rewording is always allowed. The key and type never change.
-- A new required question puts the block back to *In progress* for everyone, and they are told.
+- A new required question puts the block back to *In progress* for everyone.
 - Removing a question hides it and keeps the answers.
 - An option that has been chosen can be retired for new answers, not deleted.
 
@@ -122,7 +125,7 @@ entity is told and the history shows who did it.
 **History.** Every change to a done block keeps the old value, new value, who and when. Visible to everyone who can
 see the block.
 
-**Next event.** Each department copies its own block and sets a new opening date; the editor starts from the last order. Records start from last
+**Next event.** Each department copies its own block; the editor sets the opening date and starts from the last order. Records start from last
 event's answers, marked *carried over*. Each block has to be looked at and marked done again. A question can be set
 not to carry over. Entities with no earlier record start empty.
 
@@ -142,7 +145,7 @@ not to carry over. Entities with no earlier record start empty.
 | Form editor | | Which blocks are done, not the answers | | | |
 | Everyone else | | | | | |
 
-The form editor orders, holds and opens blocks in its own form. To read answers it has to be a reader of the block.
+The form editor sets the opening date, and orders and holds blocks in its own form. To read answers it has to be a reader of the block.
 
 - **Nothing is public.** An answer never shows on a public page. A question's answer going public would be a separate decision.
 - **Being in a department isn't enough.** "Managing department" means its coordinator, or someone whose role there carries the
@@ -160,7 +163,7 @@ New permissions, given through roles as today:
 | `Forms.Fill` | the entity | Fill in every block of its record |
 | `Forms.Ask` | a department | Write its blocks and questions |
 | `Forms.Read` | a department | Read answers to blocks it manages or reads |
-| `Forms.Edit` | a department | Order, hold and open blocks in the forms that department edits |
+| `Forms.Edit` | a department | Set the opening date, order and hold blocks in the forms that department edits |
 | `Forms.Follow` | a department | Follow up on its blocks: see who hasn't answered, remind them, decide changes, correct, extend deadlines |
 
 A department's coordinator holds all of these automatically, as with every permission today.
@@ -192,7 +195,7 @@ are the pieces it has to place:
   the record as a page under that entity.
 - **On a department's page**, two separate things: *Our information* (its own record) and *What we ask* (its blocks, the
   answers as a table with one row per entity, changes to review, who to follow up with).
-- **For a form editor:** blocks about to open or on hold, the order, a preview, and how far each entity is.
+- **For a form editor:** the opening date, blocks still missing or on hold, the order, a preview, and how far each entity is.
 - **Following up:** the department's list of who hasn't answered its block, with a reminder button and the last reminder sent.
 - **Things to do** on Home: blocks you can fill in with a deadline close, and changes waiting for you.
 
@@ -202,15 +205,15 @@ Answers can be filtered and exported by whoever may read them. The download is a
 
 | When | Who | How |
 |---|---|---|
-| Block scheduled, or an open block changed | Form editor | At once |
+| Block added or changed after opening | Form editor | One daily summary |
 | Block held, commented on or released | Managing department | At once |
-| Block opens, or a required question is added | People who can fill in the block | Once |
+| Form opens | People who can fill it in | One message for the whole form |
 | Deadline in 14 and 3 days, block not done | People who can fill in the block | Once each |
 | Change to a done block before the deadline | Managing and reader departments | One daily summary |
 | Change request | Whoever follows up on the block | At once |
 | Decision on a request | Person who asked; readers if approved | At once |
 
-Blocks that open on the same day are announced in one message. When a block names a barrio role, its holder gets these messages; the lead gets
+When a block names a barrio role, its holder gets these messages; the lead gets
 them if the role is empty, and the last reminder either way.
 
 ## 8. Fit with the code
@@ -228,7 +231,7 @@ carry over. Surveys stays as it is.
 - **Deleting an entity** removes its records. Camps already announces this (`ICampDeletionListener`).
 - **Other sections read answers by key** through a read contract (City Planning, a Power section, Store). They never write to
   Forms, and Forms never writes to them. A question that software reads can't be removed without that section's agreement.
-- **Audit:** opening, holding and releasing a block, reminders, decisions, corrections, extensions, exports, and changes to who can read a block.
+- **Audit:** opening a form, holding and releasing a block, reminders, decisions, corrections, extensions, exports, and changes to who can read a block.
 - **GDPR:** export covers the changes and requests a person made and answers that name them. Erasure removes the person from
   those and keeps the entity's answer. Free text and files can hold personal data: sensitive blocks are cleared a set time after the
   event **[OPEN: how long]**. Health data must not be asked here.
