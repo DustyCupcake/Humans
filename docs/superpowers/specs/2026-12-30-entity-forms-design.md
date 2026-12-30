@@ -25,18 +25,30 @@ date from the entity's page, and each department sees the answers it needs and c
 |---|---|
 | **Entity** | Who answers: a barrio, a department, later an art project. |
 | **Block** | A group of questions written and managed by one department, for one event. |
-| **Form** | Every block asked of an entity for one event, shown together. Nobody runs it as a whole. |
+| **Form** | Every block asked of an entity for one event, shown together. |
 | **Record** | One entity's answers for one event. Living, not a one-time submission. |
 | **Managing department** | Writes the block, reads its answers, decides late changes. Exactly one per block. |
 | **Reader department** | Reads a block's answers without managing it. Any number. |
+| **Form editor** | The department that makes one form make sense as a whole: confirms blocks and orders them. Barrio Support for barrios, Creativity for art projects, Production for departments **[OPEN]**. |
 
 **A block is written once and can be asked of several kinds of entity.** Power writes one Power block, asks it of barrios,
 departments and art projects, then reads one table across all of them. A question can be limited to some kinds of
 entity ("only barrios").
 
-**Two responsibilities, no form manager:**
+**Three responsibilities:**
 - **The entity** makes sure its own form is answered: the barrio lead, the department's coordinator, the art project's lead.
-- **The managing department** opens its block, follows who hasn't answered it, and checks in with them.
+- **The managing department** writes its block, follows who hasn't answered it, and checks in with them.
+- **The form editor** makes sure the form reads well as a whole. It doesn't chase answers.
+
+### Getting a block into a form
+
+1. The managing department writes the block and proposes it for one or more forms.
+2. Each form's editor confirms it, or sends it back with a comment: a duplicate, unclear, too long, a clashing deadline. The editor
+   doesn't rewrite another department's questions.
+3. The editor places it in order, previews the whole form as an entity will see it, and opens it. More blocks can be added later.
+
+A block waits for each form separately, so it can be open for barrios while Creativity is still looking at it. Once open, rewording needs no
+new confirmation; a new question or an earlier deadline does.
 
 ```
 Power block ──┬─ Barrio form ───── record: Barrio A, Barrio B …
@@ -104,7 +116,7 @@ entity is told and the history shows who did it.
 **History.** Every change to a done block keeps the old value, new value, who and when. Visible to everyone who can
 see the block.
 
-**Next event.** Each department copies its own block and opens it again. Records start from last
+**Next event.** Each department copies its own block and proposes it again; the editor starts from the last order. Records start from last
 event's answers, marked *carried over*. Each block has to be looked at and marked done again. A question can be set
 not to carry over. Entities with no earlier record start empty.
 
@@ -120,7 +132,10 @@ not to carry over. Entities with no earlier record start empty.
 | Managing department | Corrections only | Its block, all entities | Its block | Its block | Its block |
 | Person looking after a block | Corrections only | That block, all entities | That block | | That block |
 | Reader department | | Blocks it reads, all entities | | | |
+| Form editor | | Which blocks are done, not the answers | | | |
 | Everyone else | | | | | |
+
+The form editor confirms, orders and opens blocks in its own form. To read answers it has to be a reader of the block.
 
 - **Nothing is public.** An answer never shows on a public page. A question's answer going public would be a separate decision.
 - **Being in a department isn't enough.** "Managing department" means its coordinator, or someone whose role there carries the
@@ -138,11 +153,13 @@ New permissions, given through roles as today:
 | `Forms.Fill` | the entity | Fill in every block of its record |
 | `Forms.Ask` | a department | Write its blocks and questions |
 | `Forms.Read` | a department | Read answers to blocks it manages or reads |
+| `Forms.Edit` | a department | Confirm, order and open blocks in the forms that department edits |
 | `Forms.Follow` | a department | Follow up on its blocks: see who hasn't answered, remind them, decide changes, correct, extend deadlines |
 
 A department's coordinator holds all of these automatically, as with every permission today.
 
-**Delegating in a department** works as it does today: the coordinator puts `Forms.Fill` or `Forms.Follow` on a role.
+**Delegating in a department** works as it does today: the coordinator puts `Forms.Fill`, `Forms.Follow` or `Forms.Edit` on a role.
+Which department edits which form is a setting an Admin changes.
 
 **Delegating one block.** Permission keys are fixed in code, so there can't be one per block. Instead, a block can name who looks
 after it: a role in the managing department. That role follows up on that block only.
@@ -165,6 +182,7 @@ are the pieces it has to place:
   the record as a page under that entity.
 - **On a department's page**, two separate things: *Our information* (its own record) and *What we ask* (its blocks, the
   answers as a table with one row per entity, changes to review, who to follow up with).
+- **For a form editor:** blocks waiting for confirmation, the order, a preview, and how far each entity is.
 - **Following up:** the department's list of who hasn't answered its block, with a reminder button and the last reminder sent.
 - **Things to do** on Home: blocks you can fill in with a deadline close, and changes waiting for you.
 
@@ -174,6 +192,8 @@ Answers can be filtered and exported by whoever may read them. The download is a
 
 | When | Who | How |
 |---|---|---|
+| Block proposed for a form | Form editor | At once |
+| Block confirmed or sent back | Managing department | At once |
 | Block opens, or a required question is added | People who can fill in the block | Once |
 | Deadline in 14 and 3 days, block not done | People who can fill in the block | Once each |
 | Change to a done block before the deadline | Managing and reader departments | One daily summary |
@@ -196,7 +216,7 @@ carry over. Surveys stays as it is.
 - **Deleting an entity** removes its records. Camps already announces this (`ICampDeletionListener`).
 - **Other sections read answers by key** through a read contract (City Planning, a Power section, Store). They never write to
   Forms, and Forms never writes to them. A question that software reads can't be removed without that section's agreement.
-- **Audit:** opening a block, reminders, decisions, corrections, extensions, exports, and changes to who can read a block.
+- **Audit:** confirming, sending back and opening a block, reminders, decisions, corrections, extensions, exports, and changes to who can read a block.
 - **GDPR:** export covers the changes and requests a person made and answers that name them. Erasure removes the person from
   those and keeps the entity's answer. Free text and files can hold personal data: sensitive blocks are cleared a set time after the
   event **[OPEN: how long]**. Health data must not be asked here.
@@ -209,7 +229,7 @@ Camps also keeps approving registrations: a finished record doesn't admit a barr
 
 ## 9. Building it in steps
 
-1. **Departments.** Blocks, questions and fixed-row tables, filling in, deadlines, states, history, answer table, export and following up.
+1. **Departments.** Blocks, questions and fixed-row tables, confirming and ordering, filling in, deadlines, states, history, answer table, export and following up.
    Change after the deadline: only by the managing department.
 2. **Late changes and messages.** Change requests, decisions, reminders, daily summary.
 3. **Barrios.** Camps as an entity source, filled in by leads. Barrio roles on a block can follow.
@@ -224,13 +244,12 @@ Departments go first because they already exist in the permission system and hav
 **For Cupcake and the departments**
 1. Real question lists from two or three departments (Power, City Planning, Sound). Cupcake is looking for them.
 2. Are tables with own rows (§3) needed from the start?
-3. Any department can open a block to every barrio, and nobody looks at the form as a whole. Does Barrio Support need to see
-   blocks before they open to barrios, to catch duplicates and overload? Proposed: they are told and can comment, but don't approve.
+3. Who edits the form for departments? Proposed: Production.
 4. Do sub-teams have their own record, or does the department answer for them? Proposed: the department answers.
 5. Can a new barrio fill in the blocks while its registration is waiting for approval? Proposed: yes.
 
 **For Peter**
 1. A new Forms section, and its public contracts: the entity source, the read contract, the Teams page slot.
-2. The four permission keys.
+2. The five permission keys.
 3. How this fits with a Power section (nobodies-collective/Humans#1328): Forms asks, Power plans, Store bills?
 4. Can the Board and system admins see sensitive blocks?
